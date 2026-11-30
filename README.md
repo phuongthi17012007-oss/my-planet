@@ -25,8 +25,8 @@ that faces us — using live data from NASA. An optional matching app-icon set c
   per app group, pastel pixel logos — with a pixel font for the desktop icon names only. Fully undoable.
 * **🎛️ Easy settings:** a settings window to pick the world, theme, colours and which effects to show;
   changes apply within a second.
-* **⚡ Lightweight & automated:** starts with Windows, runs at low priority, pauses when a window covers the
-  desktop or the PC is locked, slows down on battery (see [Cautions](#cautions)).
+* **⚡ Lightweight & Automated:** Runs quietly in the background, handling wallpaper transitions automatically
+  without draining system resources.
 
 ---
 

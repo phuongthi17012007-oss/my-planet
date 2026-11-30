@@ -137,31 +137,32 @@ namespace PixelMoon
               "nebula", "#1d1650 #2a1f68 #3a2b85 #5139a3 #6d50c0 #9273de",
               "clouds", "#2c235f #413381 #5b47a3 #7b63c2 #a184d8 #c6a2e2 #e8bedf #ffdcd4",
               "cloudsBack", "#1a1446 #251c5c #342876 #463690 #5d49a8 #7a62bf",
-              "moonShadow", "#19153d #211b4d #2b245f #372f73",
-              "moonLight", "#5a5196 #7a72b4 #9e97cf #c2bde4 #e3dcf2 #fff2e0",
+              // the moon keeps its own natural white in every theme, like the planets keep theirs
+              "moonShadow", "#121218 #191920 #22222b #2d2d38",
+              "moonLight", "#5e5e68 #85858f #aaaab3 #cbcbd2 #e8e8ec #ffffff",
               "starField", "#4a3f88 #8478c4 #cfc5f2 #ffffff",
               "stars", "#fff4dc #e4d6ff",
               "glow", "#9a88e8",
               "shootingStar", "#fff6e2 #ffe0cc #f0bfd8 #c49ee6 #8f74d0 #5e4aa6");
             P("midnight",
               "sky", "#03060f #0d1b3a", "nebula", "#10264f #3f7fd0", "clouds", "#16244a #3d5a9a #8fb3e8 #e6f0ff",
-              "moonShadow", "#0d1530 #2a3a66", "moonLight", "#56709e #f4f8ff", "stars", "#f2f6ff #cfe0ff",
+              "stars", "#f2f6ff #cfe0ff",
               "glow", "#7fa8ff", "shootingStar", "#ffffff #4a6fb0");
             P("rose",
               "sky", "#12061a #3a1238", "nebula", "#3a1240 #e06aa8", "clouds", "#3a1440 #7a2f6e #e88fb8 #ffe0ea",
-              "moonShadow", "#22102e #4a2050", "moonLight", "#8a5a86 #fff0f4", "stars", "#fff0f6 #ffd6ea",
+              "stars", "#fff0f6 #ffd6ea",
               "glow", "#f39ac4", "shootingStar", "#fff6fa #a04f8a");
             P("mint",
               "sky", "#04120f #0f3a34", "nebula", "#0d3b36 #5fd1b4", "clouds", "#0f3530 #2f7a6a #8fe0c8 #e8fff6",
-              "moonShadow", "#0a2420 #1f4a42", "moonLight", "#5a8c84 #f2fff9", "stars", "#effff8 #c8f5e6",
+              "stars", "#effff8 #c8f5e6",
               "glow", "#7fe0c4", "shootingStar", "#ffffff #3f9a86");
             P("sunset",
               "sky", "#1a0a1e #6a2a3a", "nebula", "#4a1a3a #f08a5a", "clouds", "#3a1830 #8a3a48 #f0a070 #ffe6c0",
-              "moonShadow", "#2a1222 #5a2a3a", "moonLight", "#b0707a #fff2dc", "stars", "#fff4e0 #ffd8c0",
+              "stars", "#fff4e0 #ffd8c0",
               "glow", "#ffb07a", "shootingStar", "#fffaf0 #d06a5a");
             P("mono",
               "sky", "#050505 #262626", "nebula", "#1c1c1c #8a8a8a", "clouds", "#202020 #4a4a4a #b0b0b0 #f4f4f4",
-              "moonShadow", "#111111 #2e2e2e", "moonLight", "#6a6a6a #ffffff", "stars", "#ffffff #dddddd",
+              "stars", "#ffffff #dddddd",
               "glow", "#bdbdbd", "shootingStar", "#ffffff #707070");
         }
 

@@ -11,6 +11,22 @@ using live data from NASA. Two styles:
 Pick the **Moon, Mercury, Venus, Earth (seen from the Moon), Mars, Jupiter, Saturn, Uranus or Neptune** -
 each shows its real current phase and the side that faces us right now (Jupiter visibly turns in under 10 hours).
 
+## Every world, both styles
+
+Each picture shows the world's real phase at the moment it was captured.
+
+| World | Pixel style | Photo style |
+|---|---|---|
+| **Moon** | ![Moon, pixel style](docs/worlds/pixel-moon.png) | ![Moon, photo style](docs/worlds/photo-moon.jpg) |
+| **Mercury** | ![Mercury, pixel style](docs/worlds/pixel-mercury.png) | ![Mercury, photo style](docs/worlds/photo-mercury.jpg) |
+| **Venus** | ![Venus, pixel style](docs/worlds/pixel-venus.png) | ![Venus, photo style](docs/worlds/photo-venus.jpg) |
+| **Earth (seen from the Moon)** | ![Earth (seen from the Moon), pixel style](docs/worlds/pixel-earth.png) | ![Earth (seen from the Moon), photo style](docs/worlds/photo-earth.jpg) |
+| **Mars** | ![Mars, pixel style](docs/worlds/pixel-mars.png) | ![Mars, photo style](docs/worlds/photo-mars.jpg) |
+| **Jupiter** | ![Jupiter, pixel style](docs/worlds/pixel-jupiter.png) | ![Jupiter, photo style](docs/worlds/photo-jupiter.jpg) |
+| **Saturn** | ![Saturn, pixel style](docs/worlds/pixel-saturn.png) | ![Saturn, photo style](docs/worlds/photo-saturn.jpg) |
+| **Uranus** | ![Uranus, pixel style](docs/worlds/pixel-uranus.png) | ![Uranus, photo style](docs/worlds/photo-uranus.jpg) |
+| **Neptune** | ![Neptune, pixel style](docs/worlds/pixel-neptune.png) | ![Neptune, photo style](docs/worlds/photo-neptune.jpg) |
+
 ## The two versions
 
 ### Pixel style (animated)
@@ -21,10 +37,6 @@ Six themes, or change any colour yourself:
 
 ![Themes](docs/themes.png)
 
-Planets in pixel style:
-
-![Pixel planets](docs/pixel-planets.png)
-
 ### Photo style
 
 ![Photo style](docs/photo-desktop.jpg)
@@ -34,10 +46,6 @@ The sky follows your local time (night, dusk, day) and special events get a labe
 ![Sky that follows the time of day](docs/photo-times.jpg)
 
 ![Earthshine and a supermoon](docs/photo-events.jpg)
-
-Planets in photo style:
-
-![Photo planets](docs/photo-planets.jpg)
 
 ### Optional matching desktop icons
 

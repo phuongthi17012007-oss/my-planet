@@ -619,6 +619,20 @@ namespace PixelMoon
             }
         }
 
+        /// <summary>Keep the cache small: NASA moon files older than 3 days are deleted
+        /// (except the full-moon picture used for earthshine).</summary>
+        public static void PruneCache(string dir)
+        {
+            try
+            {
+                string keep = FULL_MOON.ToString("yyyy-MM-dd'T'HH", CultureInfo.InvariantCulture);
+                foreach (string f in Directory.GetFiles(dir, "moon_*"))
+                    if (f.IndexOf(keep, StringComparison.Ordinal) < 0 && File.GetLastWriteTimeUtc(f) < DateTime.UtcNow.AddDays(-3))
+                        File.Delete(f);
+            }
+            catch { }
+        }
+
         static string Find(string json, string pattern)
         {
             Match m = Regex.Match(json, pattern);
@@ -648,6 +662,7 @@ namespace PixelMoon
                 Curl(url, part);
                 if (File.Exists(jpg)) File.Delete(jpg);
                 File.Move(part, jpg);
+                PruneCache(dir);
             }
 
             md = new MoonData();

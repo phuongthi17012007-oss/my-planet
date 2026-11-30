@@ -19,55 +19,48 @@ each shows its real current phase and the side that faces us right now (Jupiter 
 
 ![Sky that follows the time of day](docs/photo-times.jpg)
 
-## Install
+## Setup guides
 
-1. Download this repository (green **Code** button > **Download ZIP**) and unzip it somewhere permanent,
-   e.g. `Documents\live-moon`.
-2. In that folder, right-click an empty spot > **Open in Terminal** and run:
+- **People:** [SETUP.md](SETUP.md) - step by step, about 5 minutes, no technical knowledge needed.
+- **AI assistants:** [AI_SETUP.md](AI_SETUP.md) - exact commands, checks and rules for agents.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Install.ps1
-```
-
-For the photo style instead: `.\Install.ps1 -Style photo`. It starts right away and every time you sign in.
-No administrator rights are needed. Nothing to install: it uses the PowerShell and .NET that come with Windows.
-
-## Settings
-
-Open **Live Moon Settings** from the Start menu (or run `Settings.ps1`). Changes apply within a second.
-
-- **World** - Moon or any planet
-- **Theme** - lavender, midnight, rose, mint, sunset, mono - and change any single colour
-- **Elements** - switch each effect on/off and set how much / how fast (nebula, stars, twinkles,
-  shooting stars, clouds, little planets, satellite, glow)
-- **Photo version** - stars & Milky Way, sky follows the time, earthshine, info panel, event labels
-
-Everything is stored in `settings.json`, which you can also edit by hand.
-
-## Battery friendly
-
-- 30 fps lined up with your screen's refresh while you can see the desktop; 15 fps on battery
-  (set 0 to freeze it on battery).
-- Pauses completely while a window is maximised / full screen or the PC is locked.
-- Runs at low priority and in Windows *Efficiency mode* when paused or on battery.
-- About 0.1-0.2% CPU while animating on a typical laptop.
-
-## Optional: matching desktop icons
-
-`icons\` turns the icons on *your* desktop into a matching pixel-moon set (glowing frames per app group,
-pastel pixel logos, Pixelify Sans names):
+Quick start (in the downloaded folder, **Open in Terminal**):
 
 ```powershell
-cd icons
-.\MoonIcons.ps1 -Extract          # read your desktop's icons
-.\MoonIcons.ps1 -Preview          # look at icons\preview\ first - nothing changes yet
-.\MoonIcons.ps1 -Build
-.\Apply-MoonIcons.ps1             # apply (backs everything up first)
-.\Undo-MoonIcons.ps1              # put everything back
+powershell -ExecutionPolicy Bypass -File .\Install.ps1               # pixel style
+powershell -ExecutionPolicy Bypass -File .\Install.ps1 -Style photo  # or photo style
 ```
 
-Applying changes the icon-name font for File Explorer too and asks for administrator approval once
-(for shared desktop shortcuts and to hide the shortcut arrows). Undo restores all of it.
+## What's included
+
+**Required** = always installed and used. **Optional** = only if you choose it.
+
+| Part | Status | Notes |
+|---|---|---|
+| Wallpaper engine, pixel style (`LiveMoonPixel.ps1`, `PixelMoon.cs`) | **Required** (default) | animated, sits behind your desktop icons |
+| Wallpaper engine, photo style (`LiveMoon.ps1`, `PhotoMoon.cs`) | **Optional** alternative | choose one style; never both at once |
+| Settings (`settings.json`, `Settings.cs`) | **Required** | all looks and switches live here |
+| Planets (`Planets.cs`, `textures/`) | **Required** files | showing a planet instead of the Moon is optional |
+| Auto-start (`Install.ps1`, `Uninstall.ps1`) | **Required** for start-at-sign-in | no admin rights needed |
+| Settings window (`Settings.ps1`) | **Optional** | or edit `settings.json` by hand |
+| Theme colours, each effect on/off | **Optional** | defaults: lavender theme, all effects on |
+| Desktop icon set (`icons/`) | **Optional** | never touched by Install; changes Windows settings, fully undoable |
+| Pixelify Sans font (`icons/font/`) | **Optional** | only used by the icon set |
+| Screenshots (`docs/`) | not needed to run | for this page |
+
+## Cautions (details in [SETUP.md](SETUP.md#cautions---please-read))
+
+| | Pixel style | Photo style |
+|---|---|---|
+| **RAM** (1920x1200 screen) | ~110 MB | ~130-180 MB |
+| **CPU** | ~0.1-0.2% while animating, ~0% when hidden | well under 1% |
+| **Battery** | animates at 30 fps when the desktop is visible, 15 fps on battery (set 0 to freeze); pauses when a window is maximised or the PC is locked | changes the picture every 15-30 s |
+| **Disk** | tiny | rewrites the wallpaper image: ~1 GB/day of writes |
+| **Network** | one ~95 KB NASA image per hour + one planet request per day (old files deleted after 3 days) | same |
+
+- Bigger screens use more memory (4K can roughly double it). Only the main screen is used.
+- The **optional** icon set changes the File Explorer file-name font, hides shortcut arrows PC-wide and asks
+  for administrator approval once. Everything is backed up; `icons\Undo-MoonIcons.ps1` restores it all.
 
 ## Uninstall
 
@@ -82,7 +75,7 @@ powershell -ExecutionPolicy Bypass -File .\Uninstall.ps1
 - Planets: NASA/JPL *Horizons* gives each planet's phase, the longitude facing Earth and the Sun's direction;
   the surface maps are projected onto a sphere accordingly (with Saturn's rings at their real tilt).
 - The pixel style draws in a window placed behind the desktop icons (it re-attaches by itself if
-  Explorer restarts). The photo style simply updates the normal Windows wallpaper when the picture changes.
+  Explorer restarts). The photo style updates the normal Windows wallpaper picture when it changes.
 
 ## Credits
 

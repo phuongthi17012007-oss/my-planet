@@ -71,6 +71,7 @@ function Get-MoonData([datetime]$utcHour) {
         & curl.exe -s -f -m 60 -o "$file.part" ($url -replace '^http:', 'https:')
         if ($LASTEXITCODE -ne 0) { Remove-Item "$file.part" -ErrorAction SilentlyContinue; throw "Image download failed (curl exit $LASTEXITCODE)" }
         Move-Item -Force "$file.part" $file
+        [PixelMoon.MoonUpdater]::PruneCache($CacheDir)    # NASA files older than 3 days are deleted
     }
     $d = [pscustomobject]@{ Info = $info; File = $file }
     $infoCache[$k] = $d

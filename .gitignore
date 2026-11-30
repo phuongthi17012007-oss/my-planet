@@ -1,0 +1,10 @@
+# downloaded NASA / JPL data and generated wallpapers
+cache/
+
+# icon studio: everything here is generated from (or backs up) YOUR desktop
+icons/src/
+icons/ico/
+icons/active/
+icons/preview/
+icons/backup/
+icons/backup-undone-*/

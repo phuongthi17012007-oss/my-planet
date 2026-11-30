@@ -1,0 +1,33 @@
+{
+  "body": "moon",
+  "theme": "lavender",
+  "colors": {},
+
+  "elements": {
+    "nebula":        { "enabled": true, "amount": 1.0 },
+    "stars":         { "enabled": true, "amount": 1.0 },
+    "twinkles":      { "enabled": true, "amount": 1.0, "speed": 1.0 },
+    "shootingStars": { "enabled": true, "amount": 1.0, "speed": 1.0 },
+    "clouds":        { "enabled": true, "amount": 1.0, "speed": 1.0 },
+    "planets":       { "enabled": true },
+    "satellite":     { "enabled": true, "amount": 1.0, "speed": 1.0 },
+    "moonGlow":      { "enabled": true, "amount": 1.0 }
+  },
+
+  "photo": {
+    "moonSize": 0.62,
+    "stars":      { "enabled": true, "amount": 1.0 },
+    "skyByTime":  { "enabled": true },
+    "earthshine": { "enabled": true, "amount": 1.0 },
+    "info":       { "enabled": true },
+    "events":     { "enabled": true }
+  },
+
+  "moonSize": 0.52,
+  "fps": 30,
+  "batteryFps": 15,
+  "pixelSize": 0,
+  "seed": 7,
+  "southernHemisphere": false,
+  "stillWallpaper": true
+}

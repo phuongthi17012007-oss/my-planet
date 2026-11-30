@@ -24,6 +24,7 @@
   },
 
   "moonSize": 0.52,
+  "bodyTint": 0.3,
   "fps": 30,
   "batteryFps": 15,
   "pixelSize": 0,

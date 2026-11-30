@@ -200,6 +200,11 @@ namespace PixelMoon
         { return Render(p, tex, ring, null, g, R, pixel, glowRgb, glowAmount); }
 
         public static MoonSprite Render(PlanetInfo p, Texture tex, Texture ring, Texture clouds, PlanetGeo g, int R, bool pixel, int glowRgb, double glowAmount)
+        { return Render(p, tex, ring, clouds, g, R, pixel, glowRgb, glowAmount, null); }
+
+        /// <summary>theme (pixel style): colours are matched on the planet's natural palette, then
+        /// leaned slightly toward the theme (Theme.Tint) so every world fits the scene.</summary>
+        public static MoonSprite Render(PlanetInfo p, Texture tex, Texture ring, Texture clouds, PlanetGeo g, int R, bool pixel, int glowRgb, double glowAmount, Theme theme)
         {
             int extent = (int)Math.Ceiling(R * (p.HasRing ? p.RingOut * 1.02 : 1.45));
             int S = extent * 2 + 2; double c = S / 2.0;
@@ -214,7 +219,9 @@ namespace PixelMoon
             {
                 pal = new int[p.Palette.Length]; palRgb = new double[pal.Length][];
                 for (int i = 0; i < pal.Length; i++) { pal[i] = Theme.Parse(p.Palette[i]); palRgb[i] = new double[] { (pal[i] >> 16) & 255, (pal[i] >> 8) & 255, pal[i] & 255 }; }
+                if (theme != null) for (int i = 0; i < pal.Length; i++) pal[i] = theme.Tint(pal[i]);   // match natural, draw tinted
             }
+            int night = theme != null ? theme.Tint(unchecked((int)0xFF0a0818)) : unchecked((int)0xFF0a0818);
             int ar = (p.AtmosphereColor >> 16) & 255, ag = (p.AtmosphereColor >> 8) & 255, ab = p.AtmosphereColor & 255;
             int litN = 0, discN = 0;
 
@@ -287,7 +294,7 @@ namespace PixelMoon
                         double off = (Px.Bayer(x, y) - 0.5) * 34;
                         double qr = pr + off, qg = pg + off, qb = pb + off, best = double.MaxValue; int bi = 0;
                         double lum = (qr + qg + qb) / 3;
-                        if (lum < 14) { px[y * S + x] = unchecked((int)0xFF0a0818); continue; }   // night side
+                        if (lum < 14) { px[y * S + x] = night; continue; }   // night side
                         for (int i = 0; i < pal.Length; i++)
                         {
                             double dr = qr - palRgb[i][0], dg = qg - palRgb[i][1], db = qb - palRgb[i][2];

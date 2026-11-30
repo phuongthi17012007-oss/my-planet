@@ -25,6 +25,7 @@ namespace PixelMoon
         public string Theme = "lavender";
         public int Fps = 30, BatteryFps = 15, PixelSize = 0, Seed = 7;
         public double MoonSize = 0.52;
+        public double BodyTint = 0.3;              // pixel style: how much the Moon/planets lean toward the theme colours (0..1)
         public bool SouthernHemisphere = false, StillWallpaper = true;
 
         // elements (Amount: how many / how dense, Speed: how fast; both 0..3, 1 = default)
@@ -56,6 +57,7 @@ namespace PixelMoon
             s.PixelSize = (int)Clamp(Num(root, "pixelSize", s.PixelSize), 0, 12);
             s.Seed = (int)Num(root, "seed", s.Seed);
             s.MoonSize = Clamp(Num(root, "moonSize", s.MoonSize), 0.15, 0.9);
+            s.BodyTint = Clamp(Num(root, "bodyTint", s.BodyTint), 0, 1);
             s.SouthernHemisphere = Bool(root, "southernHemisphere", s.SouthernHemisphere);
             s.StillWallpaper = Bool(root, "stillWallpaper", s.StillWallpaper);
 
@@ -119,6 +121,17 @@ namespace PixelMoon
     {
         public int[] Sky, Nebula, CloudFront, CloudBack, Tail, Moon, StarField, PlanetBody, PlanetRing, SmallPlanet;
         public int StarBright, StarSoft, TwinkleArm, TwinkleDiag, Glow, MoonRim, Dust;
+        public int TintDark, TintLight; public double TintAmount;
+
+        /// <summary>Lean a world's colour slightly toward the theme: shadows toward the theme's
+        /// nebula colour, highlights toward its cloud colour. Hue of the world stays recognisable.</summary>
+        public int Tint(int c)
+        {
+            if (TintAmount <= 0) return c;
+            double l = (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255.0;
+            int d = Px.Lerp(c, TintDark, TintAmount * (1 - l) * 0.95);
+            return Px.Lerp(d, TintLight, TintAmount * l * 0.55);
+        }
 
         // preset key colours: sky, nebula, clouds, cloudsBack, moonShadow, moonLight, stars, starField, glow, shootingStar
         static readonly Dictionary<string, Dictionary<string, string[]>> Presets = new Dictionary<string, Dictionary<string, string[]>>();
@@ -190,7 +203,9 @@ namespace PixelMoon
                 ? Ramp(Get(k, "cloudsBack"), 6) : Mix(Ramp(Get(k, "clouds"), 6), t.Sky[t.Sky.Length - 1], 0.42);
             int[] ms = Ramp(Get(k, "moonShadow"), 4), ml = Ramp(Get(k, "moonLight"), 6);
             t.Moon = new int[10]; Array.Copy(ms, t.Moon, 4); Array.Copy(ml, 0, t.Moon, 4, 6);
-            t.MoonRim = Px.Lerp(ms[3], ml[0], 0.5);
+            t.TintDark = t.Nebula[2]; t.TintLight = t.CloudFront[6]; t.TintAmount = s.BodyTint;
+            for (int i = 0; i < t.Moon.Length; i++) t.Moon[i] = t.Tint(t.Moon[i]);
+            t.MoonRim = Px.Lerp(t.Moon[3], t.Moon[4], 0.5);
             int[] stars = Ramp(Get(k, "stars"), 2);
             t.StarBright = stars[0]; t.StarSoft = stars[1];
             t.Glow = Ramp(Get(k, "glow"), 1)[0];

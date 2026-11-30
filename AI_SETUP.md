@@ -141,6 +141,7 @@ first - it minimises their windows briefly).
   },
   "photo": { "moonSize": 0.62, "stars": {}, "skyByTime": {}, "earthshine": {}, "info": {}, "events": {} },
   "moonSize": 0.52, "fps": 30, "batteryFps": 15,   // batteryFps 0 = freeze on battery
+  "bodyTint": 0.3,           // pixel style: how much the Moon/planets take on the theme colours (0 = natural)
   "pixelSize": 0, "seed": 7, "southernHemisphere": false, "stillWallpaper": true
 }
 ```

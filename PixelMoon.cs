@@ -558,7 +558,9 @@ namespace PixelMoon
         {
             while (true)
             {
-                int wait = 15000;
+                // planets turn smoothly: redraw every 5 s (a pixel planet takes ~4 ms);
+                // the Moon only changes when its hourly fade step changes (~every 14 s)
+                int wait = Planets.IsPlanet(sc.S.Body) ? 5000 : 15000;
                 try { UpdateOnce(); LastError = ""; }
                 catch (Exception ex) { LastError = ex.Message; wait = 60000; Log.Write("moon update failed: " + ex); }
                 wake.WaitOne(wait);
@@ -582,7 +584,7 @@ namespace PixelMoon
             PlanetGeo g = Planets.Geometry(p, DateTime.UtcNow, dir);
             int R = Math.Max(8, (int)(sc.MoonR * p.DisplayScale));
             bool first = sc.Moon == null;
-            sc.Moon = Planets.Render(p, pTex, pRing, pClouds, g, R, true, sc.T.Glow, sc.S.MoonGlow.Enabled ? sc.S.MoonGlow.Amount : 0);
+            sc.Moon = Planets.Render(p, pTex, pRing, pClouds, g, R, true, sc.T.Glow, sc.S.MoonGlow.Enabled ? sc.S.MoonGlow.Amount : 0, sc.T);
             forceRefresh = false;
             if (first) Log.Write(p.Name + " ready (" + g.Illum.ToString("0", CultureInfo.InvariantCulture) + "% lit)");
         }

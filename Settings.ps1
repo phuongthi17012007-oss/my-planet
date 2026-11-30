@@ -125,6 +125,8 @@ $moonSize = New-Slider 'Moon size %' 20 $y 15 90 ($S.MoonSize * 100)
 $fps      = New-Slider 'Frame rate' 20 ($y + 36) 5 60 $S.Fps
 $bfps     = New-Slider 'On battery' 20 ($y + 72) 0 60 $S.BatteryFps
 New-Label '(0 = freeze)' 375 ($y + 76) 80 | Out-Null
+$tint     = New-Slider 'World tint %' 20 ($y + 108) 0 100 ($S.BodyTint * 100)
+New-Label '(0 = natural)' 375 ($y + 112) 90 | Out-Null
 
 # ------------------------------------------------------------------ elements (right)
 New-Label 'Elements' 470 14 -Head | Out-Null
@@ -193,7 +195,7 @@ function Save-Settings {
     }
     $out = [ordered]@{
         body = [string]$bodyBox.SelectedItem; theme = [string]$themeBox.SelectedItem; colors = $colors; elements = $elOut
-        moonSize = [math]::Round($moonSize.Value / 100.0, 2); fps = $fps.Value; batteryFps = $bfps.Value
+        moonSize = [math]::Round($moonSize.Value / 100.0, 2); bodyTint = [math]::Round($tint.Value / 100.0, 2); fps = $fps.Value; batteryFps = $bfps.Value
         pixelSize = $S.PixelSize; seed = $S.Seed; southernHemisphere = $S.SouthernHemisphere; stillWallpaper = $S.StillWallpaper
         photo = [ordered]@{ moonSize = [math]::Round($photoSize.Value / 100.0, 2) }
     }

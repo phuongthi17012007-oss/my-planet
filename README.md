@@ -1,8 +1,8 @@
 # 🪐 My Planet — Real-Time Solar System Live Wallpaper & Icon Pack
 
 Transform your desktop into a living, breathing observatory. **My Planet** updates your wallpaper in real time
-to show the Moon or any planet of our solar system exactly as it looks right now — its real phase and the side
-that faces us — using live data from NASA. An optional matching app-icon set completes the look.
+to show the Moon or any planet of our solar system exactly as it looks right now - its real phase and the side
+that faces us - using live data from NASA. An optional matching app-icon set completes the look.
 
 ![Pixel edition on a real desktop](docs/pixel-desktop.png)
 
@@ -11,18 +11,18 @@ that faces us — using live data from NASA. An optional matching app-icon set c
 ## ✨ Features
 
 * **🌍 The whole solar system, live:** choose the **Moon, Mercury, Venus, Earth (seen from the Moon), Mars,
-  Jupiter, Saturn, Uranus or Neptune**. The chosen world shows its real current phase and rotation — Venus as a
-  crescent, Saturn's rings at their real tilt, Jupiter visibly turning in under 10 hours — refreshed every few
+  Jupiter, Saturn, Uranus or Neptune**. The chosen world shows its real current phase and rotation - Venus as a
+  crescent, Saturn's rings at their real tilt, Jupiter visibly turning in under 10 hours - refreshed every few
   seconds from NASA/JPL data.
-* **🎨 Two visual editions** — switch any time:
+* **🎨 Two visual editions** - switch any time:
   * **Real / Photo Edition:** NASA imagery over a star field with a faint Milky Way, a sky that follows your
     local time (night, dusk, day), earthshine, an info panel (phase, % lit, distance, next full / new moon)
     and labels for supermoons, eclipses and oppositions.
-  * **Animated Pixel Edition:** a cozy pixel-art night sky at a smooth 30 fps — twinkling and shooting stars,
+  * **Animated Pixel Edition:** a cozy pixel-art night sky at a smooth 30 fps - twinkling and shooting stars,
     drifting clouds, a nebula, a passing satellite. Six colour themes (or your own colours), and the planets
     take on a hint of the theme colour so everything matches.
-* **🧩 Matching app icons (optional):** turns the icons on *your* desktop into a pixel-moon set — glowing frames
-  per app group, pastel pixel logos — with a pixel font for the desktop icon names only. Fully undoable.
+* **🧩 Matching app icons (optional):** turns the icons on *your* desktop into a pixel-moon set - glowing frames
+  per app group, pastel pixel logos - with a pixel font for the desktop icon names only. Fully undoable.
 * **🎛️ Easy settings:** a settings window to pick the world, theme, colours and which effects to show;
   changes apply within a second.
 * **⚡ Lightweight & Automated:** Runs quietly in the background, handling wallpaper transitions automatically
@@ -36,11 +36,11 @@ that faces us — using live data from NASA. An optional matching app-icon set c
 | :---: | :---: |
 | ![Photo edition](docs/photo-desktop.jpg) | ![Pixel edition](docs/pixel-desktop.png) |
 
-**Pixel themes** — lavender, midnight, rose, mint, sunset, mono (or change any colour):
+**Pixel themes** - lavender, midnight, rose, mint, sunset, mono (or change any colour):
 
 ![Pixel themes](docs/themes.png)
 
-**Photo edition** — the sky follows your local time, and special events get a label:
+**Photo edition** - the sky follows your local time, and special events get a label:
 
 ![Sky that follows the time of day](docs/photo-times.jpg)
 
@@ -71,12 +71,12 @@ Each picture shows the world's real phase at the moment it was captured.
 ## 🚀 Getting Started
 
 ### Prerequisites
-* **Windows 10 or 11** — nothing else to install: it uses Windows PowerShell 5.1 and the .NET Framework that
+* **Windows 10 or 11** - nothing else to install: it uses Windows PowerShell 5.1 and the .NET Framework that
   come with Windows
 * An **internet connection** (one small NASA image per hour, one planet-data request per day)
 
 ### Installation
-1. Clone the repository — or click **Code → Download ZIP** (or grab the latest release from the **Releases** tab)
+1. Clone the repository - or click **Code → Download ZIP** (or grab the latest release from the **Releases** tab)
    and unzip it to a folder it can stay in, e.g. `Documents\my-planet`:
    ```bash
    git clone https://github.com/phuongthi17012007-oss/my-planet.git
@@ -89,10 +89,10 @@ Each picture shows the world's real phase at the moment it was captured.
    The wallpaper appears within about 10 seconds and starts by itself every time you sign in.
    No administrator rights needed; your desktop icons are not touched.
 3. Open **My Planet Settings** from the Start menu to choose the world, theme and effects.
-4. *(Optional)* Matching desktop icons — see [SETUP.md, step 4](SETUP.md#step-4---matching-desktop-icons-optional---skip-it-if-you-like).
+4. *(Optional)* Matching desktop icons - see [SETUP.md, step 4](SETUP.md#step-4---matching-desktop-icons-optional---skip-it-if-you-like).
 
 Full step-by-step guide: **[SETUP.md](SETUP.md)**. Setting it up with an AI assistant? Point it to
-**[AI_SETUP.md](AI_SETUP.md)** — it will first ask you a short table of choices.
+**[AI_SETUP.md](AI_SETUP.md)** - it will first ask you a short table of choices.
 
 ### Uninstall
 ```powershell

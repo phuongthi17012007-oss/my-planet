@@ -1,6 +1,6 @@
 # Notes for AI agents
 
-Installing or configuring Live Moon for a user? Follow **[AI_SETUP.md](AI_SETUP.md)**.
+Installing or configuring My Planet for a user? Follow **[AI_SETUP.md](AI_SETUP.md)**.
 
 Key rules: **start with Step 0** - show the user the table of optional choices, wait for their answers,
 confirm the plan, then act. The desktop-icon set in `icons/` is optional and changes system settings -

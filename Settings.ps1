@@ -25,7 +25,7 @@ $font   = New-Object System.Drawing.Font 'Segoe UI', 9.5
 $hfont  = New-Object System.Drawing.Font 'Segoe UI Semibold', 11
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Live Moon - Settings'
+$form.Text = 'My Planet - Settings'
 $form.BackColor = $bg; $form.ForeColor = $fg; $form.Font = $font
 $form.FormBorderStyle = 'FixedDialog'; $form.MaximizeBox = $false
 $form.StartPosition = 'CenterScreen'; $form.AutoScaleMode = 'Dpi'

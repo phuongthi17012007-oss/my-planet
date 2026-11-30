@@ -1,18 +1,20 @@
-# Setup guide (for people)
+# My Planet - setup guide (for people)
 
 About 5 minutes. You don't need to be technical: you copy a few commands and press Enter.
 
 ## What you need
 
 - Windows 10 or 11
-- An internet connection (the wallpaper downloads a small Moon picture from NASA about once an hour)
+- An internet connection (it downloads a small Moon picture from NASA about once an hour, and planet
+  positions once a day)
 - Nothing to install - it uses PowerShell, which every Windows PC already has
 
 ## Step 1 - Download
 
-1. On the GitHub page, click the green **Code** button, then **Download ZIP**.
+1. On the GitHub page, click the green **Code** button, then **Download ZIP**
+   (or `git clone https://github.com/phuongthi17012007-oss/my-planet.git` if you use git).
 2. Right-click the ZIP > **Extract All...** and put the folder somewhere it can stay, for example
-   `Documents\live-moon`. (Don't run it from inside the ZIP or from Downloads if you clean that folder -
+   `Documents\my-planet`. (Don't run it from inside the ZIP or from Downloads if you clean that folder -
    the wallpaper runs from this folder every time you sign in.)
 
 ## Step 2 - Install the wallpaper (required)
@@ -24,27 +26,36 @@ About 5 minutes. You don't need to be technical: you copy a few commands and pre
    powershell -ExecutionPolicy Bypass -File .\Install.ps1
    ```
 
-   That's the animated **pixel** style. For the **photo** style use this line instead:
+   That's the **Animated Pixel Edition**. For the **Real / Photo Edition** use this line instead:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\Install.ps1 -Style photo
    ```
 
 3. Within about 10 seconds the wallpaper appears. Minimise your windows to see it.
-   It also starts by itself every time you sign in.
+   It also starts by itself every time you sign in (shortcut **My Planet** in your Startup folder).
 
 Nothing here needs administrator rights, and nothing on your desktop icons changes.
 
 ## Step 3 - Choose your look (optional)
 
-Open the Start menu and search **Live Moon Settings**:
+Open the Start menu and search **My Planet Settings**:
 
-- **World** - the Moon, or Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune
-- **Theme** - lavender, midnight, rose, mint, sunset, mono; click a colour swatch to change one colour
-- **Elements** - turn each effect on/off; sliders: middle = normal, left = less, right = more
-- **Photo version** - stars, sky colour by time of day, earthshine, info panel, event labels
+- **World** - the Moon, or Mercury, Venus, Earth (seen from the Moon), Mars, Jupiter, Saturn, Uranus, Neptune.
+  It shows that world's real phase and the side facing us right now: the pixel edition redraws a planet
+  every 5 seconds, the photo edition about every 15-30 seconds. Real planets move slowly, so changes are
+  gentle - Jupiter, the fastest, turns about one pixel every minute or two.
+- **Theme** *(pixel edition)* - lavender, midnight, rose, mint, sunset, mono; click a colour swatch to change
+  one colour.
+- **World tint** *(pixel edition)* - how much the Moon and planets take on the theme colours: shadows lean
+  toward the nebula colour, highlights toward the clouds. 30% by default; 0 = natural colours.
+- **Elements** *(pixel edition)* - turn each effect on/off; sliders: middle = normal, left = less, right = more.
+- **Moon size / Frame rate / On battery** - on battery the frame rate drops to this value (0 = freeze).
+- **Photo version** - stars & Milky Way, sky colour by time of day, earthshine, info panel, event labels,
+  moon size.
 
-Press **Apply** - the wallpaper changes within a second.
+Press **Apply** - the wallpaper changes within a second. Changing the **World** restarts the pixel edition
+by itself (a short blink).
 
 ## Step 4 - Matching desktop icons (optional - skip it if you like)
 
@@ -122,4 +133,6 @@ Then you can delete the folder.
 |---|---|
 | Desktop is black or shows the old picture | Wait 30 seconds after signing in; if still wrong, run `Install.ps1` again |
 | Wallpaper stopped after Windows updated | Run `Install.ps1` again |
+| Planet looks frozen | It is moving - just slowly. Compare after a few minutes (Jupiter) or days (phases) |
+| Colours look too purple / too plain | Move **World tint** in the settings (0 = natural colours) |
 | Need details | Open `cache\pixel.log` - it lists every start, download and problem |

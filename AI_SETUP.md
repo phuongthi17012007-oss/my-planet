@@ -1,7 +1,7 @@
-# Setup guide for AI assistants
+# My Planet - setup guide for AI assistants
 
 This file is for AI coding assistants (Claude Code, Copilot, Cursor, etc.) asked to install or
-configure Live Moon on a user's Windows PC. Follow it in order. Human instructions: `SETUP.md`.
+configure My Planet on a user's Windows PC. Follow it in order. Human instructions: `SETUP.md`.
 
 ## Step 0 - Ask the user first (required, before running anything)
 
@@ -15,6 +15,7 @@ and only begin after they confirm. If they say "defaults", use the Default colum
 | 2 | World | moon, mercury, venus, earth (seen from the Moon), mars, jupiter, saturn, uranus, neptune | moon | |
 | 3 | Theme *(pixel style)* | lavender, midnight, rose, mint, sunset, mono - or name colours to change | lavender | |
 | 4 | Effects to turn OFF *(pixel style)* | nebula, background stars, twinkles, shooting stars, clouds, little planets, satellite, glow | none (all on) | |
+| 4b | World tint *(pixel style)* - how much the Moon/planets take on the theme colours | 0% (natural) to 100% | 30% | |
 | 5 | Extras to turn OFF *(photo style)* | stars & Milky Way, sky follows the time, earthshine, info panel, event labels | none (all on) | |
 | 6 | Battery mode | normal (15 fps on battery) / max saving (freeze on battery) | normal | |
 | 7 | Southern-hemisphere view of the Moon | yes / no | no | |
@@ -29,10 +30,10 @@ How the answers map to actions:
 | Answer | Action |
 |---|---|
 | 1 | `Install.ps1` or `Install.ps1 -Style photo` |
-| 2, 3, 4, 5, 7 | `settings.json`: `body`, `theme` / `colors`, `elements.<name>.enabled`, `photo.<name>.enabled`, `southernHemisphere` |
+| 2, 3, 4, 4b, 5, 7 | `settings.json`: `body`, `theme` / `colors`, `elements.<name>.enabled`, `bodyTint` (0-1), `photo.<name>.enabled`, `southernHemisphere` |
 | 6 = max saving | `settings.json`: `"batteryFps": 0` |
-| 8 = no | `Install.ps1 -NoStart`, then delete the "Live Moon" shortcut from the Startup folder and start it manually when wanted |
-| 9 = no | delete "Live Moon Settings.lnk" from the Start menu Programs folder after installing |
+| 8 = no | `Install.ps1 -NoStart`, then delete the "My Planet" shortcut from the Startup folder and start it manually when wanted |
+| 9 = no | delete "My Planet Settings.lnk" from the Start menu Programs folder after installing |
 | 10 = yes | Step 5 with `MoonIcons.ps1 -Style <11>`; 12 = no adds `-NoDesktopFont` to `Apply-MoonIcons.ps1` |
 
 Write `settings.json` **before** running `Install.ps1`, so the first start already has the user's choices.

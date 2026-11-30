@@ -139,7 +139,7 @@ if (-not $NoDesktopFont) {
     Set-ItemProperty $wm 'IconFont' ([byte[]]$orig)
     $helper = Join-Path $Root 'DesktopFont.ps1'
     $ws = New-Object -ComObject WScript.Shell
-    $s = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'Live Moon Desktop Font.lnk'))
+    $s = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'My Planet Desktop Font.lnk'))
     $s.TargetPath = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
     $s.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$helper`""
     $s.WindowStyle = 7; $s.Description = 'Pixelify Sans for desktop icon names only'; $s.Save()

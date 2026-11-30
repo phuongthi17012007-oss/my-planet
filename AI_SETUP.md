@@ -171,10 +171,11 @@ Known behaviour:
 - Apps are grouped by name using `$Rules` in `MoonIcons.ps1`; unknown apps get the default frame.
 - Re-extracting after applying reads the backed-up originals for shortcuts; Recycle Bin / This PC need
   `Undo-MoonIcons.ps1` first.
-- Desktop-only font: Windows has one shared icon-title font. The helper sets the pixel font and notifies
-  the desktop, then silently restores the normal font, so only the desktop keeps the pixel font. It
-  repeats this at sign-in and after Explorer restarts. File Explorer windows that happen to be open at
-  that moment switch too, until they are reopened.
+- Desktop-only font: Windows has one shared icon-title font. The helper sets the pixel font silently,
+  sends WM_SETTINGCHANGE only to the desktop's windows (icon list, SHELLDLL_DefView, Progman), then
+  silently restores the normal font, so only the desktop keeps the pixel font. Never broadcast it:
+  a broadcast makes File Explorer cache the pixel font for its navigation pane. It repeats this at
+  sign-in and after Explorer restarts.
 - Log: `icons/backup/apply.log`. Undo: `Undo-MoonIcons.ps1` (also needs UAC).
 
 ## Troubleshooting map

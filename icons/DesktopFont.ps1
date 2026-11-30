@@ -1,9 +1,10 @@
 # DesktopFont.ps1 - Pixelify Sans for the desktop icon names ONLY.
 #
 # Windows has a single "icon title font" setting shared by the desktop and File Explorer.
-# This helper keeps the saved setting on your normal font, but briefly switches it to
-# Pixelify Sans and tells the desktop - which then redraws its labels in Pixelify and keeps
-# them - and quietly switches back. Explorer windows opened afterwards use the normal font.
+# This helper keeps the saved setting on your normal font, briefly switches the live value to
+# Pixelify Sans WITHOUT announcing it, tells only the desktop's own windows (which then redraw
+# their labels in Pixelify and keep them), and quietly switches back. File Explorer windows -
+# including their navigation pane - are never told, so they keep the normal font.
 #
 # The desktop forgets this when it is recreated, so the helper repeats it at sign-in and
 # whenever Explorer restarts. It runs at the lowest priority and sleeps in between.
@@ -19,6 +20,31 @@ using System; using System.Runtime.InteropServices;
 public static class DeskFont {
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)] static extern bool SPI(uint a, uint b, byte[] c, uint d);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, string l, uint f, uint t, out IntPtr r);
+    public delegate bool EP(IntPtr h, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EP cb, IntPtr l);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder sb, int n);
+    static void Notify(IntPtr w) { IntPtr r; if (w != IntPtr.Zero) SendMessageTimeout(w, 0x001A, new IntPtr(0x22), "WindowMetrics", 2, 3000, out r); }
+    // WM_SETTINGCHANGE (icon title font) to the desktop's windows only: icon list, its host, Progman
+    public static void NotifyDesktop()
+    {
+        IntPtr pm = FindWindow("Progman", null);
+        IntPtr dv = FindWindowEx(pm, IntPtr.Zero, "SHELLDLL_DefView", null);
+        if (dv == IntPtr.Zero)
+        {   // older layout: the icon host can live in a WorkerW instead
+            IntPtr w = IntPtr.Zero;
+            while ((w = FindWindowEx(IntPtr.Zero, w, "WorkerW", null)) != IntPtr.Zero && dv == IntPtr.Zero)
+                dv = FindWindowEx(w, IntPtr.Zero, "SHELLDLL_DefView", null);
+        }
+        Notify(FindWindowEx(dv, IntPtr.Zero, "SysListView32", null)); Notify(dv); Notify(pm);
+    }
+    // tell open File Explorer windows the (normal) font again - clears a pixel font they may
+    // have cached from an older version of this helper
+    public static void NotifyFolderWindows()
+    {
+        EnumWindows((h, l) => { var c = new System.Text.StringBuilder(64); GetClassName(h, c, 64); if (c.ToString() == "CabinetWClass") Notify(h); return true; }, IntPtr.Zero);
+    }
     // SPI_SETICONTITLELOGFONT: flags 2 = tell everyone (no saving), 0 = change silently
     public static bool Set(byte[] lf, uint flags) { return SPI(0x0022, (uint)lf.Length, lf, flags); }
     [StructLayout(LayoutKind.Sequential)] struct THROTTLE { public uint Version, ControlMask, StateMask; }
@@ -49,9 +75,11 @@ function Invoke-DesktopFont {
     for ($i = 28; $i -lt 92; $i++) { $pix[$i] = 0 }
     $f = [Text.Encoding]::Unicode.GetBytes($Face)
     [Array]::Copy($f, 0, $pix, 28, [math]::Min($f.Length, 62))
-    [void][DeskFont]::Set($pix, 2)        # desktop (and anything listening) redraws with Pixelify
+    [void][DeskFont]::Set($pix, 0)        # live value -> Pixelify, announced to nobody
+    [DeskFont]::NotifyDesktop()           # only the desktop redraws its labels with it
     Start-Sleep -Seconds 3                # let the desktop finish redrawing
-    [void][DeskFont]::Set($normal, 0)     # quietly back to normal for everything opened later
+    [void][DeskFont]::Set($normal, 0)     # quietly back to normal for everything else
+    [DeskFont]::NotifyFolderWindows()     # open File Explorer windows: make sure they use the normal font
     [DeskFont]::Trim()
 }
 

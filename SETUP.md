@@ -114,9 +114,9 @@ Then you can delete the folder.
 - With no internet it keeps showing the last picture and tries again every minute.
 
 **Only if you apply the optional icons**
-- Only the **desktop** icon names get the pixel font. A tiny helper (about 9 MB of RAM, lowest priority,
-  asleep almost all the time) re-applies it at sign-in and after Explorer restarts. If a File Explorer
-  window happens to be open at that moment, it switches to the pixel font until you reopen it.
+- Only the **desktop** icon names get the pixel font - File Explorer, including its left navigation pane,
+  keeps your normal font. A tiny helper (about 9 MB of RAM, lowest priority, asleep almost all the time)
+  re-applies it at sign-in and after Explorer restarts.
 - Windows asks for **administrator approval once** (to change shortcuts shared by all users and to hide
   the little shortcut arrows - the arrow change applies to the whole PC).
 - `.exe` files on the desktop (like installers) can't get a custom icon in Windows - they stay as they are.

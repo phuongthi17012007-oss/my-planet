@@ -77,6 +77,11 @@ foreach ($n in $clsids.Keys) {
     elseif (Test-Path -LiteralPath $flag) { Remove-Item $psPath -Recurse -ErrorAction SilentlyContinue; Write-Log "restored: $n" }
 }
 
+# stop the desktop-font helper and remove its Startup shortcut
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*DesktopFont.ps1*' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup')) 'Live Moon Desktop Font.lnk') -ErrorAction SilentlyContinue
+
 # icon-name font back to the original, then remove Pixelify Sans
 $fontBackup = Join-Path $BackupDir 'IconFont.bin'
 if (Test-Path -LiteralPath $fontBackup) {

@@ -11,13 +11,37 @@ using live data from NASA. Two styles:
 Pick the **Moon, Mercury, Venus, Earth (seen from the Moon), Mars, Jupiter, Saturn, Uranus or Neptune** -
 each shows its real current phase and the side that faces us right now (Jupiter visibly turns in under 10 hours).
 
+## The two versions
+
+### Pixel style (animated)
+
+![Pixel style on a real desktop](docs/pixel-desktop.png)
+
+Six themes, or change any colour yourself:
+
 ![Themes](docs/themes.png)
 
-| Pixel planets | Photo planets |
-|---|---|
-| ![Pixel planets](docs/pixel-planets.png) | ![Photo planets](docs/photo-planets.jpg) |
+Planets in pixel style:
+
+![Pixel planets](docs/pixel-planets.png)
+
+### Photo style
+
+![Photo style](docs/photo-desktop.jpg)
+
+The sky follows your local time (night, dusk, day) and special events get a label:
 
 ![Sky that follows the time of day](docs/photo-times.jpg)
+
+![Earthshine and a supermoon](docs/photo-events.jpg)
+
+Planets in photo style:
+
+![Photo planets](docs/photo-planets.jpg)
+
+### Optional matching desktop icons
+
+<img src="docs/icons-desktop.png" alt="Pixel-moon desktop icons" width="330">
 
 ## Setup guides
 
@@ -45,7 +69,7 @@ powershell -ExecutionPolicy Bypass -File .\Install.ps1 -Style photo  # or photo 
 | Settings window (`Settings.ps1`) | **Optional** | or edit `settings.json` by hand |
 | Theme colours, each effect on/off | **Optional** | defaults: lavender theme, all effects on |
 | Desktop icon set (`icons/`) | **Optional** | never touched by Install; changes Windows settings, fully undoable |
-| Pixelify Sans font (`icons/font/`) | **Optional** | only used by the icon set |
+| Pixelify Sans font for desktop icon names (`icons/font/`, `icons/DesktopFont.ps1`) | **Optional** | only with the icon set; skip with `-NoDesktopFont` |
 | Screenshots (`docs/`) | not needed to run | for this page |
 
 ## Cautions (details in [SETUP.md](SETUP.md#cautions---please-read))
@@ -59,8 +83,9 @@ powershell -ExecutionPolicy Bypass -File .\Install.ps1 -Style photo  # or photo 
 | **Network** | one ~95 KB NASA image per hour + one planet request per day (old files deleted after 3 days) | same |
 
 - Bigger screens use more memory (4K can roughly double it). Only the main screen is used.
-- The **optional** icon set changes the File Explorer file-name font, hides shortcut arrows PC-wide and asks
-  for administrator approval once. Everything is backed up; `icons\Undo-MoonIcons.ps1` restores it all.
+- The **optional** icon set hides shortcut arrows PC-wide and asks for administrator approval once. Only the
+  desktop icon names get the pixel font (a ~9 MB helper keeps it that way); File Explorer keeps its normal font.
+  Everything is backed up; `icons\Undo-MoonIcons.ps1` restores it all.
 
 ## Uninstall
 

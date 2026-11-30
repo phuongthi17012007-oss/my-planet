@@ -5,7 +5,7 @@
 #
 # The parts that need administrator rights (shared Public desktop shortcuts, removing the
 # shortcut arrows) run in a second, elevated step: Windows asks you to approve it.
-param([switch]$AdminPart, [switch]$NoAdmin, [string]$Stamp)
+param([switch]$AdminPart, [switch]$NoAdmin, [string]$Stamp, [switch]$NoDesktopFont)   # -NoDesktopFont: keep the normal font for icon names
 
 $ErrorActionPreference = 'Stop'
 $Root      = $PSScriptRoot
@@ -118,27 +118,34 @@ foreach ($n in $clsids.Keys) {
     Write-Log "icon set: $n"
 }
 
-# 4) Pixelify Sans for icon names (installed for this user only)
-$fontSrc = Join-Path $Root 'font\PixelifySans.ttf'
-$fontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
-$fontDst = Join-Path $fontDir 'PixelifySans.ttf'
-New-Item -ItemType Directory -Force $fontDir | Out-Null
-if (-not (Test-Path -LiteralPath $fontDst)) { Copy-Item -LiteralPath $fontSrc $fontDst }
-Set-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts' 'Pixelify Sans (TrueType)' $fontDst
-[void][MoonSys]::AddFontResource($fontDst)
-[MoonSys]::FontsChanged()
+if (-not $NoDesktopFont) {
+    # 4) Pixelify Sans for icon names (installed for this user only)
+    $fontSrc = Join-Path $Root 'font\PixelifySans.ttf'
+    $fontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+    $fontDst = Join-Path $fontDir 'PixelifySans.ttf'
+    New-Item -ItemType Directory -Force $fontDir | Out-Null
+    if (-not (Test-Path -LiteralPath $fontDst)) { Copy-Item -LiteralPath $fontSrc $fontDst }
+    Set-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts' 'Pixelify Sans (TrueType)' $fontDst
+    [void][MoonSys]::AddFontResource($fontDst)
+    [MoonSys]::FontsChanged()
 
-$wm = 'HKCU:\Control Panel\Desktop\WindowMetrics'
-$fontBackup = Join-Path $BackupDir 'IconFont.bin'
-$lf = [byte[]](Get-ItemProperty $wm).IconFont
-if (-not (Test-Path -LiteralPath $fontBackup)) { [IO.File]::WriteAllBytes($fontBackup, $lf) }
-$lf = [byte[]][IO.File]::ReadAllBytes($fontBackup)        # start from the original, change only the face name
-$face = [Text.Encoding]::Unicode.GetBytes('Pixelify Sans')
-for ($i = 28; $i -lt 92; $i++) { $lf[$i] = 0 }
-[Array]::Copy($face, 0, $lf, 28, $face.Length)
-Set-ItemProperty $wm 'IconFont' ([byte[]]$lf)
-$ok = [MoonSys]::SetIconFont($lf)
-Write-Log "icon-name font set to Pixelify Sans (live update: $ok)"
+    $wm = 'HKCU:\Control Panel\Desktop\WindowMetrics'
+    $fontBackup = Join-Path $BackupDir 'IconFont.bin'
+    $lf = [byte[]](Get-ItemProperty $wm).IconFont
+    if (-not (Test-Path -LiteralPath $fontBackup)) { [IO.File]::WriteAllBytes($fontBackup, $lf) }
+    # Keep the saved Windows setting on the normal font (so File Explorer is unchanged) and let the
+    # DesktopFont helper give ONLY the desktop icon names Pixelify Sans, at every sign-in.
+    $orig = [byte[]][IO.File]::ReadAllBytes($fontBackup)
+    Set-ItemProperty $wm 'IconFont' ([byte[]]$orig)
+    $helper = Join-Path $Root 'DesktopFont.ps1'
+    $ws = New-Object -ComObject WScript.Shell
+    $s = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'Live Moon Desktop Font.lnk'))
+    $s.TargetPath = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+    $s.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$helper`""
+    $s.WindowStyle = 7; $s.Description = 'Pixelify Sans for desktop icon names only'; $s.Save()
+    Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', "`"$helper`"")
+    Write-Log 'desktop icon names: Pixelify Sans (File Explorer keeps the normal font)'
+} else { Write-Log "icon names keep the normal font (-NoDesktopFont)" }
 
 [MoonSys]::RefreshIcons()
 Start-Process -FilePath "$env:WINDIR\System32\ie4uinit.exe" -ArgumentList '-show' -WindowStyle Hidden -Wait

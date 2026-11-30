@@ -3,11 +3,45 @@
 This file is for AI coding assistants (Claude Code, Copilot, Cursor, etc.) asked to install or
 configure Live Moon on a user's Windows PC. Follow it in order. Human instructions: `SETUP.md`.
 
+## Step 0 - Ask the user first (required, before running anything)
+
+Show the user this table **exactly as a table**, with the defaults filled in and the last column empty.
+Wait for their answers. Then show the completed table back as "Your plan", ask "Shall I start?",
+and only begin after they confirm. If they say "defaults", use the Default column.
+
+| # | Option | Choices | Default | Your answer |
+|---|---|---|---|---|
+| 1 | Wallpaper style | **pixel** (animated pixel art) / **photo** (NASA photo, updates every 15-30 s) | pixel | |
+| 2 | World | moon, mercury, venus, earth (seen from the Moon), mars, jupiter, saturn, uranus, neptune | moon | |
+| 3 | Theme *(pixel style)* | lavender, midnight, rose, mint, sunset, mono - or name colours to change | lavender | |
+| 4 | Effects to turn OFF *(pixel style)* | nebula, background stars, twinkles, shooting stars, clouds, little planets, satellite, glow | none (all on) | |
+| 5 | Extras to turn OFF *(photo style)* | stars & Milky Way, sky follows the time, earthshine, info panel, event labels | none (all on) | |
+| 6 | Battery mode | normal (15 fps on battery) / max saving (freeze on battery) | normal | |
+| 7 | Southern-hemisphere view of the Moon | yes / no | no | |
+| 8 | Start automatically at sign-in | yes / no | yes | |
+| 9 | Settings shortcut in the Start menu | yes / no | yes | |
+| 10 | Desktop icon set *(optional; changes Windows settings, needs admin approval once, fully undoable)* | yes / no | **no** | |
+| 11 | *(only if 10 = yes)* Icon style | mix (frames + twinkles) / pack (frameless) / frame | mix | |
+| 12 | *(only if 10 = yes)* Pixel font for desktop icon names (File Explorer keeps its normal font) | yes / no | yes | |
+
+How the answers map to actions:
+
+| Answer | Action |
+|---|---|
+| 1 | `Install.ps1` or `Install.ps1 -Style photo` |
+| 2, 3, 4, 5, 7 | `settings.json`: `body`, `theme` / `colors`, `elements.<name>.enabled`, `photo.<name>.enabled`, `southernHemisphere` |
+| 6 = max saving | `settings.json`: `"batteryFps": 0` |
+| 8 = no | `Install.ps1 -NoStart`, then delete the "Live Moon" shortcut from the Startup folder and start it manually when wanted |
+| 9 = no | delete "Live Moon Settings.lnk" from the Start menu Programs folder after installing |
+| 10 = yes | Step 5 with `MoonIcons.ps1 -Style <11>`; 12 = no adds `-NoDesktopFont` to `Apply-MoonIcons.ps1` |
+
+Write `settings.json` **before** running `Install.ps1`, so the first start already has the user's choices.
+
 ## Ground rules
 
 1. **Required vs optional.** Only the wallpaper (step 2) is part of a normal install. The desktop-icon
-   set (step 5) changes system settings - **never run it unless the user explicitly asks for it**, and
-   show them `icons/preview/sheet.png` before applying.
+   set (step 5) changes system settings - **only run it if the user answered "yes" to option 10 in
+   Step 0**, and show them `icons/preview/sheet.png` before applying.
 2. **Permission prompts belong to the user.** `Apply-MoonIcons.ps1` and `Undo-MoonIcons.ps1` trigger a
    Windows UAC prompt. Tell the user to expect it and let *them* click Yes. Never try to bypass it.
 3. **One style at a time.** `Install.ps1` stops any running copy before starting the chosen one.
@@ -116,15 +150,17 @@ Changing `body`, `pixelSize` or `southernHemisphere` makes the pixel engine rest
 
 ## Step 5 - Desktop icons (OPTIONAL - only on explicit request)
 
-Tell the user first: it changes the File Explorer icon-name font, hides shortcut arrows PC-wide and needs
-one UAC approval; everything is backed up and reversible.
+Only when option 10 = yes. Tell the user first: it hides shortcut arrows PC-wide, needs one UAC
+approval, and (unless option 12 = no) starts a tiny helper at sign-in (`icons/DesktopFont.ps1`, ~9 MB RAM)
+that gives only the desktop icon names the pixel font - File Explorer keeps its normal font.
+Everything is backed up and reversible.
 
 ```powershell
 cd icons
 powershell -ExecutionPolicy Bypass -File .\MoonIcons.ps1 -Extract
-powershell -ExecutionPolicy Bypass -File .\MoonIcons.ps1 -Preview     # show preview\sheet.png to the user
-powershell -ExecutionPolicy Bypass -File .\MoonIcons.ps1 -Build
-powershell -ExecutionPolicy Bypass -File .\Apply-MoonIcons.ps1        # user approves the UAC prompt
+powershell -ExecutionPolicy Bypass -File .\MoonIcons.ps1 -Preview -Style mix   # show preview\sheet.png to the user
+powershell -ExecutionPolicy Bypass -File .\MoonIcons.ps1 -Build -Style mix
+powershell -ExecutionPolicy Bypass -File .\Apply-MoonIcons.ps1        # add -NoDesktopFont if option 12 = no; user approves UAC
 ```
 
 Known behaviour:
@@ -133,6 +169,10 @@ Known behaviour:
 - Apps are grouped by name using `$Rules` in `MoonIcons.ps1`; unknown apps get the default frame.
 - Re-extracting after applying reads the backed-up originals for shortcuts; Recycle Bin / This PC need
   `Undo-MoonIcons.ps1` first.
+- Desktop-only font: Windows has one shared icon-title font. The helper sets the pixel font and notifies
+  the desktop, then silently restores the normal font, so only the desktop keeps the pixel font. It
+  repeats this at sign-in and after Explorer restarts. File Explorer windows that happen to be open at
+  that moment switch too, until they are reopened.
 - Log: `icons/backup/apply.log`. Undo: `Undo-MoonIcons.ps1` (also needs UAC).
 
 ## Troubleshooting map

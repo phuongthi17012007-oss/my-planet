@@ -59,6 +59,9 @@ powershell -ExecutionPolicy Bypass -File .\MoonIcons.ps1 -Build
 powershell -ExecutionPolicy Bypass -File .\Apply-MoonIcons.ps1      # Windows asks for approval once
 ```
 
+The icon names on the desktop get the pixel font **Pixelify Sans**; File Explorer and everything else keep
+your normal font. Don't want the pixel font? Add `-NoDesktopFont` to the last command.
+
 Changed your mind? Put everything back exactly as it was:
 
 ```powershell
@@ -100,7 +103,9 @@ Then you can delete the folder.
 - With no internet it keeps showing the last picture and tries again every minute.
 
 **Only if you apply the optional icons**
-- The icon-name font also changes for file names in **all File Explorer windows**.
+- Only the **desktop** icon names get the pixel font. A tiny helper (about 9 MB of RAM, lowest priority,
+  asleep almost all the time) re-applies it at sign-in and after Explorer restarts. If a File Explorer
+  window happens to be open at that moment, it switches to the pixel font until you reopen it.
 - Windows asks for **administrator approval once** (to change shortcuts shared by all users and to hide
   the little shortcut arrows - the arrow change applies to the whole PC).
 - `.exe` files on the desktop (like installers) can't get a custom icon in Windows - they stay as they are.

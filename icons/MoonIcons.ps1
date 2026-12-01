@@ -10,9 +10,13 @@
 #   -Style pack    frameless pastel pixel icons with a dark outline
 #   -Style frame   glowing frames with moon-toned logos
 #
+#   -Only "App A","App B"   limit -Extract / -Build to these desktop items (used by DesktopHelper.ps1
+#                           to theme a new or updated app by itself); -Force re-reads their icons
+#
 # Apps are grouped by name (see $Rules); each group has its own frame shape.
 param([switch]$Extract, [switch]$Preview, [switch]$Build,
       [ValidateSet('mix', 'pack', 'frame')][string]$Style = 'mix',
+      [string[]]$Only, [switch]$Force,
       [string]$OutDir = (Join-Path $PSScriptRoot 'preview'))
 
 $ErrorActionPreference = 'Stop'
@@ -39,9 +43,13 @@ if ($Extract) {
     if (Test-Path (Join-Path $PSScriptRoot 'backup')) { Write-Warning 'Moon icons are applied: Recycle Bin / This PC will be read as themed. Run Undo-MoonIcons.ps1 first for their original icons.' }
     $items += [pscustomobject]@{ Name = 'Recycle Bin'; Path = '::{645FF040-5081-101B-9F08-00AA002F954E}' }
     $items += [pscustomobject]@{ Name = 'This PC';     Path = '::{20D04FE0-3AEA-1069-A2D8-08002B30309D}' }
+    if ($Only) { $items = @($items | Where-Object { $Only -contains $_.Name }) }
+    $done = @{}
     foreach ($it in $items) {
         $file = Join-Path $SrcDir (($it.Name -replace '[\\/:*?"<>|]', '_') + '.png')
-        if (Test-Path -LiteralPath $file) { continue }      # same name on both desktops: first one wins
+        if ($done.ContainsKey($file)) { continue }          # same name on both desktops: first one wins
+        if ((Test-Path -LiteralPath $file) -and -not $Force) { continue }
+        $done[$file] = $true
         try { $b = [MoonIcons.Shell]::IconOf($it.Path, 256); $b.Save($file); $b.Dispose(); Write-Host "extracted: $($it.Name)" }
         catch { Write-Warning "could not read the icon of $($it.Name): $($_.Exception.Message)" }
     }
@@ -50,7 +58,7 @@ if ($Extract) {
 # ------------------------------------------------------------------ groups
 # First rule whose pattern matches the app name wins; anything else goes to "Apps".
 $Rules = @(
-    @{ Group = 'AI';               Shape = 'diamond'; Match = 'gemini|copilot|chatgpt|claude|perplexity' },
+    @{ Group = 'AI';               Shape = 'diamond'; Match = 'gemini|copilot|chatgpt|claude|perplexity|jarvis|assistant' },
     @{ Group = 'Browsers';         Shape = 'circle';  Match = 'chrome|edge|firefox|opera|brave|vivaldi|browser|safari|arc\b' },
     @{ Group = 'Google apps';      Shape = 'roundsq'; Match = '^google (docs|sheets|slides|drive|forms|keep|photos|calendar)|gmail' },
     @{ Group = 'Coding';           Shape = 'octagon'; Match = 'code|studio|git|terminal|powershell|python|jetbrains|intellij|pycharm|cursor|antigravity|docker|node|sublime|notepad\+\+' },
@@ -61,7 +69,11 @@ $Rules = @(
 $Default = @{ Group = 'Apps'; Shape = 'roundsq' }
 
 # icons that come on a white tile of their own: drop that tile so the mark sits on the glass
-$RemovePlate = 'capcut|antigravity'
+$RemovePlate = 'capcut|antigravity|jarvis'
+
+# picture-like icons (a character on a background) read better zoomed into the centre:
+# name pattern -> how much of the icon to keep (1 = all of it)
+$Zoom = [ordered]@{ 'jarvis' = 0.85 }
 
 function New-Logo([string]$kind) {
     $b = New-Object System.Drawing.Bitmap 256, 256
@@ -124,6 +136,7 @@ $CustomLogo = [ordered]@{ '^spotify' = 'Spotify'; 'tiktok' = 'TikTok'; '^canva' 
 $tiles = [ordered]@{}
 $seed = 1
 $names = Get-ChildItem -LiteralPath $SrcDir -Filter *.png -ErrorAction SilentlyContinue | ForEach-Object BaseName
+if ($Only) { $names = @($names | Where-Object { $Only -contains $_ }) }
 if (-not $names) { Write-Host 'No icons yet - run with -Extract first.'; return }
 foreach ($name in $names) {
     $rule = $Rules | Where-Object { $name -match $_.Match } | Select-Object -First 1
@@ -131,6 +144,8 @@ foreach ($name in $names) {
     $custom = $CustomLogo.Keys | Where-Object { $name -match $_ } | Select-Object -First 1
     $src = if ($custom) { New-Logo $CustomLogo[$custom] } else { [System.Drawing.Bitmap]::FromFile((Join-Path $SrcDir "$name.png")) }
     $plate = $name -match $RemovePlate
+    $z = $Zoom.Keys | Where-Object { $name -match $_ } | Select-Object -First 1
+    [MoonIcons.Tiles]::Zoom = if ($z) { $Zoom[$z] } else { 1.0 }
     $px = if ($Style -eq 'pack') { [MoonIcons.Tiles]::RenderPack($src, $plate, 24) }
           else { [MoonIcons.Tiles]::Render($rule.Shape, $src, $seed++, $plate, ($Style -eq 'mix')) }
     $tiles[$name] = @{ Group = $rule.Group; Shape = $rule.Shape; Px = $px }
@@ -231,5 +246,6 @@ if ($Build) {
     }
     # fully transparent icon (classic BMP format) used to hide Windows' shortcut arrow
     [MoonIcons.Ico]::SaveBlank((Join-Path $IcoDir 'blank.ico'))
+    Set-Content -LiteralPath (Join-Path $IcoDir 'style.txt') -Value $Style   # DesktopHelper themes new apps in the same style
     Write-Host "Built $($tiles.Count) icons in $IcoDir"
 }

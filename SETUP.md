@@ -73,6 +73,13 @@ powershell -ExecutionPolicy Bypass -File .\Apply-MoonIcons.ps1      # Windows as
 The icon names on the desktop get the pixel font **Pixelify Sans**; File Explorer and everything else keep
 your normal font. Don't want the pixel font? Add `-NoDesktopFont` to the last command.
 
+**New apps are themed by themselves.** After applying, a small helper keeps an eye on your desktop: when you
+install a new app, or an app update puts its plain icon back (some updaters rewrite their shortcut), it builds
+a matching icon in the same style within a few seconds. To leave an app untouched, write its name on a line in
+`icons\skip.txt`. Picture-like icons (a character on a background) can be zoomed into in the `$Zoom` table at
+the top of `MoonIcons.ps1`. Shortcuts on the shared Public desktop need admin rights: re-run
+`Apply-MoonIcons.ps1` for those.
+
 Changed your mind? Put everything back exactly as it was:
 
 ```powershell
@@ -114,9 +121,10 @@ Then you can delete the folder.
 - With no internet it keeps showing the last picture and tries again every minute.
 
 **Only if you apply the optional icons**
-- Only the **desktop** icon names get the pixel font - File Explorer, including its left navigation pane,
-  keeps your normal font. A tiny helper (about 9 MB of RAM, lowest priority, asleep almost all the time)
-  re-applies it at sign-in and after Explorer restarts.
+- A small helper starts at sign-in (about **25 MB** of RAM, lowest priority, asleep almost all the time).
+  It themes new apps and apps whose update reset their icon, and gives only the **desktop** icon names the
+  pixel font - File Explorer, including its left navigation pane, keeps your normal font. It re-applies the
+  font after Explorer restarts. Building one new icon takes a few seconds of CPU, only when that happens.
 - Windows asks for **administrator approval once** (to change shortcuts shared by all users and to hide
   the little shortcut arrows - the arrow change applies to the whole PC).
 - `.exe` files on the desktop (like installers) can't get a custom icon in Windows - they stay as they are.

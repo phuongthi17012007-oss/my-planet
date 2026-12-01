@@ -115,7 +115,7 @@ powershell -ExecutionPolicy Bypass -File .\Uninstall.ps1
 | Settings window (`Settings.ps1`) | **Optional** | or edit `settings.json` by hand |
 | Themes, colours, World tint, effect switches | **Optional** | defaults: lavender, 30% tint, all effects on |
 | Desktop icon set (`icons/`) | **Optional** | never touched by Install; fully undoable |
-| Pixel font for desktop icon names (`icons/font/`, `icons/DesktopFont.ps1`) | **Optional** | only with the icon set; skip with `-NoDesktopFont` |
+| Desktop helper (`icons/DesktopHelper.ps1`): themes new apps, desktop-only pixel font (`icons/font/`) | **Optional** | only with the icon set; font skipped with `-NoDesktopFont` |
 | Screenshots (`docs/`) | not needed to run | for this page |
 
 ---
@@ -135,7 +135,8 @@ Measured on a 1920×1200 laptop screen. Details in [SETUP.md](SETUP.md#cautions-
 
 - Bigger screens use more memory (4K can roughly double it). Only the main screen is used.
 - The optional icon set hides shortcut arrows PC-wide and asks for administrator approval once. Only the desktop
-  icon names get the pixel font (a ~9 MB helper keeps it that way); File Explorer keeps its normal font.
+  icon names get the pixel font; File Explorer keeps its normal font. A ~25 MB helper keeps it that way and
+  themes newly installed apps automatically.
   `icons\Undo-MoonIcons.ps1` restores everything.
 
 ---

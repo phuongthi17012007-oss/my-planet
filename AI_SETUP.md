@@ -153,8 +153,9 @@ Changing `body`, `pixelSize` or `southernHemisphere` makes the pixel engine rest
 ## Step 5 - Desktop icons (OPTIONAL - only on explicit request)
 
 Only when option 10 = yes. Tell the user first: it hides shortcut arrows PC-wide, needs one UAC
-approval, and (unless option 12 = no) starts a tiny helper at sign-in (`icons/DesktopFont.ps1`, ~9 MB RAM)
-that gives only the desktop icon names the pixel font - File Explorer keeps its normal font.
+approval, and starts a small helper at sign-in (`icons/DesktopHelper.ps1`, ~25 MB RAM) that themes new
+desktop apps and apps whose update reset their icon, and (unless option 12 = no) gives only the desktop icon
+names the pixel font - File Explorer keeps its normal font.
 Everything is backed up and reversible.
 
 ```powershell
@@ -171,6 +172,12 @@ Known behaviour:
 - Apps are grouped by name using `$Rules` in `MoonIcons.ps1`; unknown apps get the default frame.
 - Re-extracting after applying reads the backed-up originals for shortcuts; Recycle Bin / This PC need
   `Undo-MoonIcons.ps1` first.
+- Automatic icons: `DesktopHelper.ps1` watches the personal desktop folder (FileSystemWatcher, plus a full
+  check every 10 min). A shortcut whose icon is not in `icons/active/` gets backed up, rebuilt with
+  `MoonIcons.ps1 -Extract -Build -Only <name> -Force -Style <ico/style.txt>` and re-pointed (new file name
+  each time: Explorer caches icons by path). `icons/skip.txt` lists names to leave alone; the `$Zoom` and
+  `$RemovePlate` tables in `MoonIcons.ps1` tune picture-like icons. Log lines start with `helper` in
+  `icons/backup/apply.log`.
 - Desktop-only font: Windows has one shared icon-title font. The helper sets the pixel font silently,
   sends WM_SETTINGCHANGE only to the desktop's windows (icon list, SHELLDLL_DefView, Progman), then
   silently restores the normal font, so only the desktop keeps the pixel font. Never broadcast it:

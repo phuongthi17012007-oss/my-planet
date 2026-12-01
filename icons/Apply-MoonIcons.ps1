@@ -137,15 +137,23 @@ if (-not $NoDesktopFont) {
     # DesktopFont helper give ONLY the desktop icon names Pixelify Sans, at every sign-in.
     $orig = [byte[]][IO.File]::ReadAllBytes($fontBackup)
     Set-ItemProperty $wm 'IconFont' ([byte[]]$orig)
-    $helper = Join-Path $Root 'DesktopFont.ps1'
-    $ws = New-Object -ComObject WScript.Shell
-    $s = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'My Planet Desktop Font.lnk'))
-    $s.TargetPath = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
-    $s.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$helper`""
-    $s.WindowStyle = 7; $s.Description = 'Pixelify Sans for desktop icon names only'; $s.Save()
-    Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', "`"$helper`"")
     Write-Log 'desktop icon names: Pixelify Sans (File Explorer keeps the normal font)'
 } else { Write-Log "icon names keep the normal font (-NoDesktopFont)" }
+
+# 5) DesktopHelper at every sign-in: themes new apps / apps whose update reset their icon,
+#    and (unless -NoDesktopFont) gives the desktop icon names the pixel font
+$helper = Join-Path $Root 'DesktopHelper.ps1'
+$hArgs = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$helper`"" + $(if ($NoDesktopFont) { ' -NoFont' } else { '' })
+$ws = New-Object -ComObject WScript.Shell
+$s = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'My Planet Desktop Helper.lnk'))
+$s.TargetPath = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+$s.Arguments = $hArgs; $s.WindowStyle = 7; $s.Description = 'My Planet: theme new desktop apps, desktop icon font'; $s.Save()
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match 'DesktopHelper\.ps1|DesktopFont\.ps1' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup')) 'My Planet Desktop Font.lnk') -ErrorAction SilentlyContinue   # older version
+Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -ArgumentList $hArgs
+Write-Log 'DesktopHelper started (new apps get moon icons automatically)'
+
 
 [MoonSys]::RefreshIcons()
 Start-Process -FilePath "$env:WINDIR\System32\ie4uinit.exe" -ArgumentList '-show' -WindowStyle Hidden -Wait

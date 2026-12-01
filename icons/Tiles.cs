@@ -126,6 +126,10 @@ namespace MoonIcons
         /// come with (flood-filled from the edges); a dark mark left behind is turned cream.</summary>
         public static int[] PixelLogo(Bitmap src, int n, bool removePlate) { return PixelLogo(src, n, removePlate, true); }
 
+        /// <summary>Zoom (0.3..1): how much of the icon to keep, from the centre. Picture-like
+        /// icons (a character on a background) read better zoomed in.</summary>
+        public static double Zoom = 1.0;
+
         public static int[] PixelLogo(Bitmap src, int n, bool removePlate, bool tone)
         {
             int w = src.Width, h = src.Height;
@@ -139,7 +143,7 @@ namespace MoonIcons
             int[] o = new int[n * n];
             int[] raw = new int[n * n];
             if (x1 < 0) return o;
-            double side = Math.Max(x1 - x0 + 1, y1 - y0 + 1), cx = (x0 + x1 + 1) / 2.0, cy = (y0 + y1 + 1) / 2.0;
+            double side = Math.Max(x1 - x0 + 1, y1 - y0 + 1) * Math.Max(0.3, Math.Min(1.0, Zoom)), cx = (x0 + x1 + 1) / 2.0, cy = (y0 + y1 + 1) / 2.0;
             double cell = side / n;
             for (int j = 0; j < n; j++)
                 for (int i = 0; i < n; i++)
@@ -165,7 +169,7 @@ namespace MoonIcons
                 {
                     int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
                     int mx = Math.Max(r, Math.Max(g, b)), mn = Math.Min(r, Math.Min(g, b));
-                    return mx > 200 && mx - mn < 40;
+                    return mx > 236 && mx - mn < 18;      // near-pure white only: pastel artwork is kept
                 };
                 Queue<int> q = new Queue<int>();
                 for (int k = 0; k < n; k++) { q.Enqueue(k); q.Enqueue((n - 1) * n + k); q.Enqueue(k * n); q.Enqueue(k * n + n - 1); }
@@ -236,11 +240,12 @@ namespace MoonIcons
             int[] px = new int[G * G];
             int n = logoSize;
             int[] raw = PixelLogo(logoSrc, n, removePlate, false);
+            int[] mapped = PackLogo(raw);
             int ox = (G - n) / 2, oy = (G - n) / 2 - 1;
             bool[] on = new bool[G * G];
             for (int j = 0; j < n; j++)
                 for (int i = 0; i < n; i++)
-                    if (raw[j * n + i] != 0) { int p = (oy + j) * G + ox + i; px[p] = PackColor(Pastel(raw[j * n + i])); on[p] = true; }
+                    if (raw[j * n + i] != 0) { int p = (oy + j) * G + ox + i; px[p] = mapped[j * n + i]; on[p] = true; }
 
             // light catches the top-left edge: one palette-step lighter (keeps it flat but not dull)
             for (int y = 1; y < G; y++)
@@ -298,6 +303,36 @@ namespace MoonIcons
                 else h = ((R - Gc) / d + 4) / 6;
             }
             return new double[] { h, max == 0 ? 0 : (max - min) / max, max };
+        }
+
+        /// <summary>Colour mapping for a whole logo: normal logos are softened to pastel first;
+        /// logos that are already pale get their contrast stretched instead, so details survive.</summary>
+        static int[] PackLogo(int[] raw)
+        {
+            double sum = 0, lo = 1, hi = 0; int cnt = 0;
+            foreach (int c in raw)
+            {
+                if (c == 0) continue;
+                double l = (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255.0;
+                sum += l; cnt++; if (l < lo) lo = l; if (l > hi) hi = l;
+            }
+            int[] o = new int[raw.Length];
+            if (cnt == 0) return o;
+            bool pale = sum / cnt > 0.68;
+            for (int i = 0; i < raw.Length; i++)
+            {
+                int c = raw[i]; if (c == 0) continue;
+                if (pale && hi - lo > 0.05)
+                {
+                    // stretch lightness from [lo,hi] to [0.18,1] keeping each pixel's hue
+                    double l = (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255.0;
+                    double t = 0.10 + 0.90 * Math.Pow((l - lo) / (hi - lo), 1.7), k = l > 0.001 ? t / l : 1;   // darker mid-tones bring details out
+                    int r = (int)Math.Min(255, ((c >> 16) & 255) * k), g = (int)Math.Min(255, ((c >> 8) & 255) * k), b = (int)Math.Min(255, (c & 255) * k);
+                    o[i] = PackColor(C((r << 16) | (g << 8) | b));
+                }
+                else o[i] = PackColor(Pastel(c));
+            }
+            return o;
         }
 
         static int Lighter(int c)
@@ -452,6 +487,7 @@ namespace MoonIcons
                 n = Math.Max(baseN - 3, Math.Min(baseN + 3, n));
                 n = Math.Min(n, shape == "diamond" ? 19 : 23);
                 int[] raw = PixelLogo(logoSrc, n, removePlate, false);
+                int[] mapped = PackLogo(raw);
                 int lx = (G - n) / 2, ly = (G - n) / 2 - (HasClouds(shape) ? 2 : 0);
                 if (shape == "folder") ly += 1;
                 bool[] on = new bool[G * G];
@@ -460,7 +496,7 @@ namespace MoonIcons
                         if (raw[j * n + i] != 0)
                         {
                             int p = (ly + j) * G + lx + i;
-                            px[p] = PackColor(Pastel(raw[j * n + i])); on[p] = true;
+                            px[p] = mapped[j * n + i]; on[p] = true;
                         }
                 for (int y = 1; y < G; y++)
                     for (int x = 1; x < G; x++)

@@ -78,9 +78,11 @@ foreach ($n in $clsids.Keys) {
 }
 
 # stop the desktop-font helper and remove its Startup shortcut
-Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*DesktopFont.ps1*' } |
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match 'DesktopHelper\.ps1|DesktopFont\.ps1' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup')) 'My Planet Desktop Font.lnk') -ErrorAction SilentlyContinue
+foreach ($n in 'My Planet Desktop Helper.lnk', 'My Planet Desktop Font.lnk') {
+    Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup')) $n) -ErrorAction SilentlyContinue
+}
 
 # icon-name font back to the original, then remove Pixelify Sans
 $fontBackup = Join-Path $BackupDir 'IconFont.bin'

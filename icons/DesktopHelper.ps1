@@ -128,10 +128,12 @@ function Sync-Icons {
             $link = $folder.ParseName($f.Name).GetLink
             $loc = ''; [void]$link.GetIconLocation([ref]$loc)
             if ($loc -like "$Root\active\*" -and (Test-Path -LiteralPath $loc)) { continue }   # already ours
-            # new app, or an update reset the icon: back up this (original) shortcut, then theme it
+            # new app, or an update reset the icon: back up this (original) shortcut, then theme it.
+            # A shortcut that already has a moon icon from elsewhere in icons\ (e.g. icons\ico) is only
+            # re-pointed: backing it up would make Undo restore a themed copy instead of the original.
             $bakDir = Join-Path $Root 'backup\shortcuts'
             New-Item -ItemType Directory -Force $bakDir | Out-Null
-            Copy-Item -LiteralPath $f.FullName (Join-Path $bakDir $f.Name) -Force
+            if (-not ($loc -like "$Root\*")) { Copy-Item -LiteralPath $f.FullName (Join-Path $bakDir $f.Name) -Force }
             & "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'MoonIcons.ps1') `
                 -Extract -Build -Only $f.BaseName -Force -Style $style *> $null
             $ico = Join-Path $Root "ico\$($f.BaseName).ico"
